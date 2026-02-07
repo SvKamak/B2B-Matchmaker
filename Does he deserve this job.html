@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Yes chases, No runs</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #yes, #no {
+      position: absolute;
+      padding: 16px 32px;
+      font-size: 20px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      transition: all 0.08s ease-out;
+      user-select: none;
+    }
+
+    #yes {
+      background: #4ade80;
+      color: #000;
+    }
+
+    #no {
+      background: #f87171;
+      color: #fff;
+    }
+
+    #yes:hover { transform: scale(1.05); }
+    #no:hover { transform: scale(1.05); }
+
+    #message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 24px 40px;
+      font-size: 24px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(0,0,0,0.8);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #message.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <button id="yes">Yes</button>
+  <button id="no">No</button>
+  <div id="message"></div>
+
+  <script>
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const message = document.getElementById("message");
+
+    let yesX = window.innerWidth / 2 - 60;
+    let yesY = window.innerHeight / 2 - 100;
+    let noX = window.innerWidth / 2 - 60;
+    let noY = window.innerHeight / 2 + 50;
+
+    const chaseLag = 0.12;
+    const fleeRadius = 120;
+    const fleeStrength = 0.85;
+
+    function setPos(el, x, y) {
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.classList.add("show");
+      setTimeout(() => {
+        message.classList.remove("show");
+      }, 3000);
+    }
+
+    // Yes button click
+    yes.addEventListener("click", () => {
+      showMessage("Thank you, for making the right decision");
+    });
+
+    // No button click (even though it's hard to catch!)
+    no.addEventListener("click", () => {
+      showMessage("You clicked on 'No' but I think you meant 'Yes'. Thank you, for making the right decision");
+    });
+
+    setPos(yes, yesX, yesY);
+    setPos(no, noX, noY);
+
+    window.addEventListener("mousemove", (e) => {
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      // Yes chases the cursor
+      yesX += (mouseX - yes.offsetWidth / 2 - yesX) * chaseLag;
+      yesY += (mouseY - yes.offsetHeight / 2 - yesY) * chaseLag;
+      yesX = Math.max(0, Math.min(yesX, window.innerWidth - yes.offsetWidth));
+      yesY = Math.max(0, Math.min(yesY, window.innerHeight - yes.offsetHeight));
+      setPos(yes, yesX, yesY);
+
+      // No runs away
+      const dx = noX - mouseX;
+      const dy = noY - mouseY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < fleeRadius && dist > 0) {
+        const force = (fleeRadius - dist) / fleeRadius * fleeStrength;
+        noX += (dx / dist) * force * 35;
+        noY += (dy / dist) * force * 35;
+        noX = Math.max(0, Math.min(noX, window.innerWidth - no.offsetWidth));
+        noY = Math.max(0, Math.min(noY, window.innerHeight - no.offsetHeight));
+        setPos(no, noX, noY);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      yesX = window.innerWidth / 2 - 60;
+      yesY = window.innerHeight / 2 - 100;
+      noX = window.innerWidth / 2 - 60;
+      noY = window.innerHeight / 2 + 50;
+      setPos(yes, yesX, yesY);
+      setPos(no, noX, noY);
+    });
+  </script>
+</body>
+</html>

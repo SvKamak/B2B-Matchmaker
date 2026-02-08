@@ -2,20 +2,81 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Yes chases, No runs</title>
+  <title>50/50 Split: Job + Matchmaker</title>
   <style>
     body {
       margin: 0;
       height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Perfect 50/50 left/right split */
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    /* LEFT HALF - Job Deserver + Buttons */
+    .left-half {
+      grid-column: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .left-title {
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 60px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    /* RIGHT HALF - Header + Embed */
+    .right-half {
+      grid-column: 2;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-header {
+      flex: 0 0 auto;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.4);
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .right-embed {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .right-embed iframe {
+      width: 100%;
+      height: 100%;
+      max-width: 800px;
+      max-height: 600px;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    /* Buttons (same styling) */
     #yes, #no {
       position: absolute;
       padding: 16px 32px;
@@ -29,19 +90,12 @@
       user-select: none;
     }
 
-    #yes {
-      background: #4ade80;
-      color: #000;
-    }
+    #yes { background: #4ade80; color: #000; }
+    #no { background: #f87171; color: #fff; }
 
-    #no {
-      background: #f87171;
-      color: #fff;
-    }
+    #yes:hover, #no:hover { transform: scale(1.05); }
 
-    #yes:hover { transform: scale(1.05); }
-    #no:hover { transform: scale(1.05); }
-
+    /* Message overlay */
     #message {
       position: fixed;
       top: 50%;
@@ -51,7 +105,7 @@
       font-size: 24px;
       font-weight: 600;
       color: #fff;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.9);
       border-radius: 16px;
       backdrop-filter: blur(20px);
       opacity: 0;
@@ -69,8 +123,25 @@
   </style>
 </head>
 <body>
-  <button id="yes">Yes</button>
-  <button id="no">No</button>
+  <!-- LEFT HALF -->
+  <div class="left-half">
+    <h1 class="left-title">Does he deserve this Job?</h1>
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+
+  <!-- RIGHT HALF -->
+  <div class="right-half">
+    <div class="right-header">Beta B2B Matchmaker</div>
+    <div class="right-embed">
+      <iframe
+        src="https://furnish-focus.lovable.app"
+        title="Furnitly Hub (34)"
+        frameBorder="0">
+      </iframe>
+    </div>
+  </div>
+
   <div id="message"></div>
 
   <script>
@@ -78,9 +149,9 @@
     const no = document.getElementById("no");
     const message = document.getElementById("message");
 
-    let yesX = window.innerWidth / 2 - 60;
+    let yesX = window.innerWidth / 4 - 60;
     let yesY = window.innerHeight / 2 - 100;
-    let noX = window.innerWidth / 2 - 60;
+    let noX = window.innerWidth / 4 - 60;
     let noY = window.innerHeight / 2 + 50;
 
     const chaseLag = 0.12;
@@ -95,17 +166,13 @@
     function showMessage(text) {
       message.textContent = text;
       message.classList.add("show");
-      setTimeout(() => {
-        message.classList.remove("show");
-      }, 3000);
+      setTimeout(() => message.classList.remove("show"), 3000);
     }
 
-    // Yes button click
     yes.addEventListener("click", () => {
       showMessage("Thank you, for making the right decision");
     });
 
-    // No button click (even though it's hard to catch!)
     no.addEventListener("click", () => {
       showMessage("You clicked on 'No' but I think you meant 'Yes'. Thank you, for making the right decision");
     });
@@ -114,34 +181,31 @@
     setPos(no, noX, noY);
 
     window.addEventListener("mousemove", (e) => {
-      const mouseX = e.clientX;
-      const mouseY = e.clientY;
+      if (e.clientX < window.innerWidth / 2) { // Left half only
+        yesX += (e.clientX - yes.offsetWidth / 2 - yesX) * chaseLag;
+        yesY += (e.clientY - yes.offsetHeight / 2 - yesY) * chaseLag;
+        yesX = Math.max(0, Math.min(yesX, window.innerWidth / 2 - yes.offsetWidth));
+        yesY = Math.max(0, Math.min(yesY, window.innerHeight - yes.offsetHeight));
+        setPos(yes, yesX, yesY);
 
-      // Yes chases the cursor
-      yesX += (mouseX - yes.offsetWidth / 2 - yesX) * chaseLag;
-      yesY += (mouseY - yes.offsetHeight / 2 - yesY) * chaseLag;
-      yesX = Math.max(0, Math.min(yesX, window.innerWidth - yes.offsetWidth));
-      yesY = Math.max(0, Math.min(yesY, window.innerHeight - yes.offsetHeight));
-      setPos(yes, yesX, yesY);
-
-      // No runs away
-      const dx = noX - mouseX;
-      const dy = noY - mouseY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < fleeRadius && dist > 0) {
-        const force = (fleeRadius - dist) / fleeRadius * fleeStrength;
-        noX += (dx / dist) * force * 35;
-        noY += (dy / dist) * force * 35;
-        noX = Math.max(0, Math.min(noX, window.innerWidth - no.offsetWidth));
-        noY = Math.max(0, Math.min(noY, window.innerHeight - no.offsetHeight));
-        setPos(no, noX, noY);
+        const dx = noX - e.clientX;
+        const dy = noY - e.clientY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < fleeRadius && dist > 0) {
+          const force = (fleeRadius - dist) / fleeRadius * fleeStrength;
+          noX += (dx / dist) * force * 35;
+          noY += (dy / dist) * force * 35;
+          noX = Math.max(0, Math.min(noX, window.innerWidth / 2 - no.offsetWidth));
+          noY = Math.max(0, Math.min(noY, window.innerHeight - no.offsetHeight));
+          setPos(no, noX, noY);
+        }
       }
     });
 
     window.addEventListener("resize", () => {
-      yesX = window.innerWidth / 2 - 60;
+      yesX = window.innerWidth / 4 - 60;
       yesY = window.innerHeight / 2 - 100;
-      noX = window.innerWidth / 2 - 60;
+      noX = window.innerWidth / 4 - 60;
       noY = window.innerHeight / 2 + 50;
       setPos(yes, yesX, yesY);
       setPos(no, noX, noY);
